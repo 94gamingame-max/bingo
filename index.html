@@ -1,0 +1,215 @@
+import React, { useState, useEffect } from 'react';
+import { Sparkles, Share2, RefreshCw, AlertTriangle, Ghost, Instagram } from 'lucide-react';
+
+const NightlifeBingo = () => {
+  const [selected, setSelected] = useState(Array(16).fill(false));
+  const [lines, setLines] = useState(0);
+  const [resultLevel, setResultLevel] = useState(null);
+
+  // 16個賓果選項 (保留您修改過的版本)
+  const bingoItems = [
+    "包廂廁所門\n自動打開",
+    "點歌機\n莫名切歌",
+    "走廊傳來\n高跟鞋聲",
+    "電梯或按鍵\n操作出現故障",
+    "客人說\n角落有人",
+    "對講機傳來\n怪聲/雜訊",
+    "感覺有人\n摸背/吹氣",
+    "回家後做惡夢\n或一直做同個夢",
+    "幫空位倒酒\n莫名變少",
+    "廁所感覺\n鏡子閃現黑影",
+    "麥克風傳出\n哭聲/尖叫",
+    "監視器畫面\n閃爍人影",
+    "進某包廂\n頭暈想吐",
+    "客人對\n空氣敬酒",
+    "只有這間\n包廂特別冷",
+    "小姐/客人\n一直鬼打牆跳針"
+  ];
+
+  // 檢查連線邏輯
+  useEffect(() => {
+    let lineCount = 0;
+    const size = 4;
+
+    // 檢查橫列
+    for (let i = 0; i < size; i++) {
+      if (selected.slice(i * size, (i + 1) * size).every(Boolean)) lineCount++;
+    }
+
+    // 檢查直行
+    for (let i = 0; i < size; i++) {
+      if ([0, 1, 2, 3].map(offset => selected[i + offset * size]).every(Boolean)) lineCount++;
+    }
+
+    // 檢查對角線
+    if ([0, 5, 10, 15].map(i => selected[i]).every(Boolean)) lineCount++;
+    if ([3, 6, 9, 12].map(i => selected[i]).every(Boolean)) lineCount++;
+
+    setLines(lineCount);
+    
+    // 設定嚴重程度分級
+    if (lineCount === 0) setResultLevel(null);
+    else if (lineCount <= 2) setResultLevel('MILD');
+    else if (lineCount <= 4) setResultLevel('MODERATE');
+    else setResultLevel('SEVERE');
+
+  }, [selected]);
+
+  const toggleCell = (index) => {
+    const newSelected = [...selected];
+    newSelected[index] = !newSelected[index];
+    setSelected(newSelected);
+  };
+
+  const resetBingo = () => {
+    setSelected(Array(16).fill(false));
+    setLines(0);
+    setResultLevel(null);
+  };
+
+  // 根據等級回傳不同的建議
+  const getResultMessage = () => {
+    switch (resultLevel) {
+      case 'MILD': // 1-2條線
+        return {
+          title: "👻 輕微靈異體質",
+          desc: "最近氣場稍微弱了一點，建議多曬曬太陽、多運動，補充正能量！",
+          color: "text-yellow-400"
+        };
+      case 'MODERATE': // 3-4條線
+        return {
+          title: "⚠️ 磁場干擾注意",
+          desc: "遇到的怪事有點多喔... 建議依照你的信仰去禱告或拜拜求平安🙏",
+          color: "text-orange-400"
+        };
+      case 'SEVERE': // 5條線以上
+        return {
+          title: "😱 極度危險警報",
+          desc: "這地方太兇了！為了身心靈健康，建議認真考慮轉換環境...",
+          color: "text-red-500"
+        };
+      default:
+        return null;
+    }
+  };
+
+  const resultMessage = getResultMessage();
+
+  return (
+    <div className="min-h-screen bg-neutral-900 flex items-center justify-center p-4 font-sans overflow-hidden relative">
+      {/* 背景氛圍裝飾 */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-10 left-10 w-32 h-32 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute bottom-10 right-10 w-40 h-40 bg-pink-600 rounded-full mix-blend-screen filter blur-3xl opacity-30 animate-pulse delay-700"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10"></div>
+      </div>
+
+      <div className="max-w-md w-full bg-black/80 backdrop-blur-sm border border-pink-500/30 rounded-2xl shadow-[0_0_30px_rgba(236,72,153,0.3)] overflow-hidden relative z-10 flex flex-col">
+        
+        {/* Header */}
+        <div className="p-6 text-center border-b border-pink-500/20 relative">
+          <div className="absolute top-2 right-2 text-xs text-pink-400 font-mono tracking-widest opacity-70">REC ●</div>
+          <h1 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 drop-shadow-[0_0_10px_rgba(236,72,153,0.8)] tracking-wider">
+            夜場都市傳說
+          </h1>
+          <h2 className="text-xl text-pink-100 font-bold tracking-[0.3em] mt-1 drop-shadow-md">
+            撞鬼賓果
+          </h2>
+          <p className="text-xs text-gray-400 mt-2 font-mono">
+            NIGHTLIFE HORROR BINGO
+          </p>
+        </div>
+
+        {/* 狀態列 */}
+        <div className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 py-2 px-4 flex justify-between items-center text-sm border-b border-white/10">
+            <span className="text-pink-200 flex items-center gap-2">
+                <Ghost size={16} />
+                <span>靈異指數: </span>
+                <span className="font-bold text-red-400 text-lg">{selected.filter(Boolean).length}</span>
+            </span>
+            <span className="text-cyan-300 font-bold flex items-center gap-1">
+                {lines > 0 && Array(lines).fill("⚡").join("")}
+                {lines === 0 && <span className="text-gray-500 text-xs">尚無連線</span>}
+            </span>
+        </div>
+
+        {/* Bingo Grid */}
+        <div className="p-4 grid grid-cols-4 gap-2 bg-black/40">
+          {bingoItems.map((item, index) => (
+            <button
+              key={index}
+              onClick={() => toggleCell(index)}
+              className={`
+                aspect-square relative flex items-center justify-center p-1 text-center rounded-lg border transition-all duration-300
+                ${selected[index] 
+                  ? 'bg-red-900/40 border-red-500 shadow-[inset_0_0_15px_rgba(220,38,38,0.5)] scale-95' 
+                  : 'bg-gray-800/30 border-gray-700/50 hover:bg-gray-700/40 hover:border-pink-500/30'
+                }
+              `}
+            >
+              <span className={`text-xs sm:text-sm font-medium leading-tight whitespace-pre-line
+                ${selected[index] ? 'text-red-200' : 'text-gray-300'}
+              `}>
+                {item}
+              </span>
+
+              {selected[index] && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden rounded-lg">
+                  <div className="w-full h-full absolute bg-red-600/10 animate-pulse"></div>
+                  <div className="text-red-600/80 font-serif font-black text-4xl sm:text-5xl opacity-70 transform -rotate-12 border-2 border-red-600 rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center mask-image">
+                    鬼
+                  </div>
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Footer / 結果顯示 (分級制度) */}
+        <div className="p-4 bg-neutral-900/90 border-t border-pink-500/20 text-center relative min-h-[120px] flex flex-col justify-center">
+            
+            {/* 結果顯示區 */}
+            {lines > 0 && resultMessage ? (
+                <div className="animate-in fade-in zoom-in duration-300">
+                    <p className={`${resultMessage.color} font-bold text-xl mb-1 animate-pulse`}>
+                        {resultMessage.title}
+                    </p>
+                    <p className="text-gray-200 text-sm px-2">
+                        連成 {lines} 條線：{resultMessage.desc}
+                    </p>
+                </div>
+            ) : (
+                <div className="text-gray-400 text-sm italic animate-in fade-in">
+                    <p>點擊你看過的「靈異現場」...</p>
+                    <p className="text-xs mt-1 text-gray-600">連成越多線，代表你的職場越...</p>
+                </div>
+            )}
+
+            {/* 按鈕與標記 */}
+            <div className="flex justify-between items-end mt-4 pt-2 border-t border-white/5">
+                <button 
+                    onClick={resetBingo}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors text-xs border border-gray-700"
+                >
+                    <RefreshCw size={12} /> 重玩
+                </button>
+
+                <div className="flex flex-col items-end">
+                    <span className="text-[10px] text-gray-500 mb-0.5">截圖分享並標記</span>
+                    <a 
+                        href="https://www.instagram.com/ypps_?igsh=MTAxNGtxd3hmMzkyYg%3D%3D&utm_source=qr" 
+                        target="_blank" 
+                        rel="noreferrer"
+                        className="flex items-center gap-1 text-pink-400 font-bold hover:text-pink-300 transition-colors"
+                    >
+                        <Instagram size={14} /> @ypps_
+                    </a>
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default NightlifeBingo;
